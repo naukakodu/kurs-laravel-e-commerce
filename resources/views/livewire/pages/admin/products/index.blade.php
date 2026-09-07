@@ -15,6 +15,12 @@ class extends Component {
             'products' => Product::paginate(5),
         ];
     }
+
+    public function deleteProduct($id): void
+    {
+        $product = Product::findOrFail($id);
+        $product->delete();
+    }
 }; ?>
 
 <div>
@@ -84,6 +90,10 @@ class extends Component {
                         <a href="{{ route('admin.products.edit', $product) }}" class="text-blue-700 hover:underline">
                             Edytuj
                         </a>
+
+                        <button type="button" wire:click="deleteProduct({{ $product->id }})" wire:confirm="Czy na pewno chcesz usunąć ten produkt?" class="text-red-700 hover:underline ml-2">
+                            Usuń
+                        </button>
                     </td>
                 </tr>
             @empty
