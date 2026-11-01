@@ -11,4 +11,8 @@ Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
     Volt::route('products', 'pages.admin.products.index')->name('products.index');
     Volt::route('products/create', 'pages.admin.products.create')->name('products.create');
     Volt::route('products/{product}/edit', 'pages.admin.products.edit')->name('products.edit');
+
+    Volt::route('products-categories', 'pages.admin.products-categories.index')->name('products-categories.index');
+    Volt::route('products-categories/create', 'pages.admin.products-categories.create')->name('products-categories.create');
+    Volt::route('products-categories/{category}/edit', 'pages.admin.products-categories.edit')->name('products-categories.edit');
 });

@@ -34,6 +34,9 @@ new class extends Component {
                     <li>
                         <a href="{{ route('admin.products.index') }}" class="block py-2 pr-4 pl-3 text-gray-400 rounded bg-primary-700 lg:bg-transparent lg:text-primary-700 lg:p-0" wire:navigate wire:current.exact="text-white">Produkty</a>
                     </li>
+                    <li>
+                        <a href="{{ route('admin.products-categories.index') }}" class="block py-2 pr-4 pl-3 text-gray-400 rounded bg-primary-700 lg:bg-transparent lg:text-primary-700 lg:p-0" wire:navigate wire:current.exact="text-white">Kategorie</a>
+                    </li>
                 </ul>
             </div>
         </div>
