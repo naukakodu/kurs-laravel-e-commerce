@@ -6,7 +6,7 @@ use Livewire\Volt\Volt;
 Volt::route('/', 'pages.start');
 
 Route::view('dashboard', 'dashboard')
-    ->middleware(['auth', 'verified'])
+    ->middleware('auth:web')
     ->name('dashboard');
 
 Route::view('profile', 'profile')

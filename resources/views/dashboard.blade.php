@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <h2 class="font-semibold text-xl text-gray-800 leading-tight">
-            {{ __('Dashboard') }}
+            Witaj, {{ auth('web')->user()->name }}!
         </h2>
     </x-slot>
 
@@ -9,7 +9,10 @@
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8">
             <div class="bg-white overflow-hidden shadow-sm sm:rounded-lg">
                 <div class="p-6 text-gray-900">
-                    {{ __("You're logged in!") }}
+                    <h3 class="text-lg font-semibold mb-2">Twoje konto klienta</h3>
+                    <p class="mb-1">Adres e-mail: {{ auth('web')->user()->email }}</p>
+                    <p class="mb-4">Status konta: {{ auth('web')->user()->hasVerifiedEmail() ? 'Adres e-mail potwierdzony' : 'Oczekuje na potwierdzenie adresu e-mail' }}</p>
+                    <a href="{{ route('profile') }}" wire:navigate class="text-indigo-600 underline">Zarządzaj danymi konta</a>
                 </div>
             </div>
         </div>

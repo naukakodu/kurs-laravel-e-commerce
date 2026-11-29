@@ -26,8 +26,8 @@ new class extends Component {
                 <a href="{{ url('/') }}" class="hidden lg:inline-flex text-white bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-sm px-4 lg:px-5 py-2 lg:py-2.5 mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 focus:outline-none dark:focus:ring-primary-800">
                     {{ __('Start') }}
                 </a>
-                <a href="{{ route('login') }}" class="hidden lg:inline-flex text-white bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-sm px-4 lg:px-5 py-2 lg:py-2.5 mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 focus:outline-none dark:focus:ring-primary-800">
-                    {{ __('Moje konto') }}
+                <a href="{{ auth('web')->check() ? route('dashboard') : route('login') }}" class="hidden lg:inline-flex text-white bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-sm px-4 lg:px-5 py-2 lg:py-2.5 mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 focus:outline-none dark:focus:ring-primary-800">
+                    {{ auth('web')->check() ? 'Moje konto' : 'Zaloguj się' }}
                 </a>
                 <button wire:click="openCart" type="button" class="hidden lg:inline-flex text-white bg-primary-700 hover:bg-primary-800 focus:ring-4 focus:ring-primary-300 font-medium rounded-lg text-sm px-4 lg:px-5 py-2 lg:py-2.5 mr-2 dark:bg-primary-600 dark:hover:bg-primary-700 focus:outline-none dark:focus:ring-primary-800">
                     <i class="fa-solid fa-cart-shopping"></i>
@@ -46,8 +46,8 @@ new class extends Component {
                         </a>
                     </li>
                     <li>
-                        <a href="{{ route('login') }}" class="block py-2 pr-4 pl-3 text-white rounded bg-primary-700 lg:bg-transparent lg:text-primary-700 lg:p-0 dark:text-white" aria-current="page">
-                            {{ __('Moje konto') }}
+                        <a href="{{ auth('web')->check() ? route('dashboard') : route('login') }}" class="block py-2 pr-4 pl-3 text-white rounded bg-primary-700 lg:bg-transparent lg:text-primary-700 lg:p-0 dark:text-white" aria-current="page">
+                            {{ auth('web')->check() ? 'Moje konto' : 'Zaloguj się' }}
                         </a>
                     </li>
                     <li>
