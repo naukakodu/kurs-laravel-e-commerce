@@ -24,4 +24,10 @@ class LoginController extends Controller
 
         return to_route('admin.dashboard.index');
     }
+
+    public function destroy()
+    {
+        Auth::guard('admin')->logout();
+        return redirect()->route('admin.login.index');
+    }
 }
