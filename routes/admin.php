@@ -9,6 +9,7 @@ Route::delete('/admin/logout', [App\Http\Controllers\Administrator\LoginControll
 
 Route::middleware('admin')->prefix('admin')->name('admin.')->group(function () {
     Volt::route('dashboard', 'pages.admin.dashboard.index')->name('dashboard.index');
+    Volt::route('orders', 'pages.admin.orders.index')->name('orders.index');
     Volt::route('customers', 'pages.admin.customers.index')->name('customers.index');
     Volt::route('products', 'pages.admin.products.index')->name('products.index');
     Volt::route('products/create', 'pages.admin.products.create')->name('products.create');

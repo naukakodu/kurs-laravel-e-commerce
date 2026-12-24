@@ -1,6 +1,9 @@
 <?php
 
 use App\Models\Product;
+use App\Models\Order;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Collection;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\On;
@@ -8,6 +11,12 @@ use Livewire\Volt\Component;
 
 new class extends Component {
     public bool $cartVisible = false;
+
+    public string $shippingAddress = '';
+
+    public string $shippingCity = '';
+
+    public string $shippingPostalCode = '';
 
     #[Computed]
     public function cartItems(): Collection
@@ -62,6 +71,93 @@ new class extends Component {
     public function toggleCart(): void
     {
         $this->cartVisible = ! $this->cartVisible;
+    }
+
+    public function placeOrder()
+    {
+        if (! auth('web')->check()) {
+            return redirect()->route('login');
+        }
+
+        $this->validate([
+            'shippingAddress' => ['required', 'string', 'max:255'],
+            'shippingCity' => ['required', 'string', 'max:100'],
+            'shippingPostalCode' => ['required', 'string', 'max:20'],
+        ], [], [
+            'shippingAddress' => 'adres',
+            'shippingCity' => 'miasto',
+            'shippingPostalCode' => 'kod pocztowy',
+        ]);
+
+        $cart = $this->currentCart();
+        if ($cart === []) {
+            throw ValidationException::withMessages(['cart' => 'Koszyk jest pusty.']);
+        }
+
+        $order = DB::transaction(function () use ($cart) {
+            $products = Product::query()
+                ->whereIn('id', array_keys($cart))
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
+
+            $items = [];
+            $total = 0;
+
+            foreach ($cart as $productId => $requestedQuantity) {
+                $product = $products->get((int) $productId);
+                $quantity = (int) $requestedQuantity;
+
+                if (! $product || ! $product->is_visible || $quantity < 1 || $quantity > $product->available_amount) {
+                    throw ValidationException::withMessages([
+                        'cart' => 'Jeden z produktów jest niedostępny w wybranej ilości.',
+                    ]);
+                }
+
+                $unitPrice = (float) ($product->discount_price ?? $product->buy_price);
+                $lineTotal = $unitPrice * $quantity;
+                $total += $lineTotal;
+                $items[] = [
+                    'product' => $product,
+                    'quantity' => $quantity,
+                    'unit_price' => $unitPrice,
+                    'total' => $lineTotal,
+                ];
+            }
+
+            $order = Order::create([
+                'user_id' => auth('web')->id(),
+                'status' => 'pending',
+                'total' => $total,
+                'customer_name' => auth('web')->user()->name,
+                'customer_email' => auth('web')->user()->email,
+                'shipping_address' => $this->shippingAddress,
+                'shipping_city' => $this->shippingCity,
+                'shipping_postal_code' => $this->shippingPostalCode,
+            ]);
+
+            foreach ($items as $item) {
+                $item['product']->decrement('available_amount', $item['quantity']);
+                $order->items()->create([
+                    'product_id' => $item['product']->id,
+                    'product_name' => $item['product']->name,
+                    'quantity' => $item['quantity'],
+                    'unit_price' => $item['unit_price'],
+                    'total' => $item['total'],
+                ]);
+            }
+
+            return $order;
+        });
+
+        session()->forget('cart');
+        unset($this->cartItems, $this->cartTotal);
+        $this->shippingAddress = '';
+        $this->shippingCity = '';
+        $this->shippingPostalCode = '';
+        $this->cartVisible = false;
+
+        return redirect()->route('order.success', $order);
     }
 
     public function increaseQuantity(int $productId): void
@@ -202,10 +298,22 @@ new class extends Component {
                             </div>
                             <p class="mt-0.5 text-sm text-gray-500">Koszt dostawy zostanie obliczony przy składaniu
                                 zamówienia.</p>
+                            @if ($errors->has('cart'))
+                                <p class="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{{ $errors->first('cart') }}</p>
+                            @endif
+                            <div class="mt-4 space-y-3">
+                                <input wire:model="shippingAddress" type="text" placeholder="Adres dostawy"
+                                       class="w-full rounded-md border-gray-300 text-sm" @disabled(!auth('web')->check())>
+                                <input wire:model="shippingCity" type="text" placeholder="Miasto"
+                                       class="w-full rounded-md border-gray-300 text-sm" @disabled(!auth('web')->check())>
+                                <input wire:model="shippingPostalCode" type="text" placeholder="Kod pocztowy"
+                                       class="w-full rounded-md border-gray-300 text-sm" @disabled(!auth('web')->check())>
+                            </div>
                             <div class="mt-6">
-                                <button type="button" disabled
-                                        class="flex w-full items-center justify-center rounded-md border border-transparent bg-indigo-600 px-6 py-3 text-base font-medium text-white shadow-sm opacity-60">
-                                    Składanie zamówień wkrótce
+                                <button wire:click="placeOrder" type="button" wire:loading.attr="disabled"
+                                        @disabled($this->cartItems->isEmpty())
+                                        class="flex w-full items-center justify-center rounded-md border border-transparent bg-indigo-600 px-6 py-3 text-base font-medium text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60">
+                                    {{ auth('web')->check() ? 'Złóż zamówienie' : 'Zaloguj się, aby złożyć zamówienie' }}
                                 </button>
                             </div>
                             <div class="mt-6 flex justify-center text-center text-sm text-gray-500">
